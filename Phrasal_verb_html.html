@@ -1,0 +1,708 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);padding:1.25rem 0;max-width:840px}
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px}
+.app-title{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.app-sub{font-size:12px;color:var(--color-text-secondary);margin-top:2px}
+
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
+.bn{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);cursor:pointer;background:var(--color-background-primary)}
+.bn.on{border:1.5px solid #7F77DD;background:#EEEDFE}
+.bn-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.bn-lbl{font-size:12px;color:var(--color-text-secondary)}
+.bn.on .bn-lbl{color:#3C3489;font-weight:500}
+.bn-badge{font-size:10px;padding:1px 6px;border-radius:20px;background:#E24B4A;color:#fff;display:none}
+
+.pg{display:none}.pg.on{display:block}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:14px 12px;text-align:center}
+.sc.hl{border:1.5px solid #AFA9EC;background:#EEEDFE}
+.sc-v{font-size:24px;font-weight:500;color:var(--color-text-primary)}
+.sc.hl .sc-v{color:#3C3489}
+.sc-l{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+
+.prog-wrap{margin-bottom:1.5rem}
+.prog-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.prog-track{height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;background:#7F77DD;border-radius:4px;transition:width .4s}
+
+.group-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.gchip{padding:5px 13px;border-radius:20px;border:0.5px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:var(--color-background-primary);color:var(--color-text-secondary)}
+
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:.875rem}
+.sec-title{font-size:12px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em}
+.txt-btn{font-size:12px;color:#534AB7;background:none;border:none;cursor:pointer}
+
+.due-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-bottom:1.25rem}
+.due-chip{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:12px;background:var(--color-background-primary)}
+.due-word{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.due-mean{font-size:12px;color:var(--color-text-secondary);line-height:1.4}
+.due-tag{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block;margin-bottom:6px}
+
+.cta-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.cta{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px;cursor:pointer;background:var(--color-background-primary);text-align:left}
+.cta.pri{border-color:#AFA9EC;background:#EEEDFE}
+.cta-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;background:var(--color-background-secondary)}
+.cta.pri .cta-ic{background:#CECBF6}
+.cta-t{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.cta.pri .cta-t{color:#26215C}
+.cta-d{font-size:12px;color:var(--color-text-secondary)}
+.cta.pri .cta-d{color:#534AB7}
+
+.fc-wrap{border:0.5px solid var(--color-border-tertiary);border-radius:16px;overflow:hidden;margin-bottom:1.25rem;background:var(--color-background-primary)}
+.fc-head{padding:13px 18px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.fc-ctr{font-size:13px;color:var(--color-text-secondary)}
+.fc-streak{font-size:12px;padding:3px 10px;border-radius:20px;background:#FAEEDA;color:#633806}
+.fc-body{padding:2.5rem 2rem;text-align:center;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.fc-gbadge{font-size:11px;font-weight:500;padding:3px 12px;border-radius:20px;margin-bottom:14px;display:inline-block}
+.fc-word{font-size:30px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px}
+.fc-tap{font-size:12px;color:var(--color-text-tertiary)}
+.fc-rev{display:none;margin-top:16px;width:100%}
+.fc-meaning{font-size:17px;color:var(--color-text-primary);background:var(--color-background-secondary);padding:12px 20px;border-radius:var(--border-radius-md);margin-bottom:8px;line-height:1.6}
+.fc-ex{font-size:13px;color:var(--color-text-secondary);font-style:italic}
+.fc-src{font-size:11px;color:var(--color-text-tertiary);margin-top:6px}
+.fc-foot{padding:13px 18px;border-top:0.5px solid var(--color-border-tertiary);display:flex;gap:10px}
+.fc-btn{flex:1;padding:10px;border-radius:var(--border-radius-md);border:none;cursor:pointer;font-size:13px;font-weight:500}
+.fc-again{background:#FCEBEB;color:#791F1F}
+.fc-hard{background:#FAEEDA;color:#633806}
+.fc-good{background:#EAF3DE;color:#27500A}
+
+.qz-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px}
+.qz-stats{display:flex;gap:10px}
+.qzs{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 14px;text-align:center}
+.qzs-v{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.qzs-l{font-size:11px;color:var(--color-text-secondary)}
+.new-btn{padding:9px 18px;border-radius:20px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;font-weight:500}
+
+.qcard{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:.875rem;background:var(--color-background-primary)}
+.qcard.aok{border-color:#97C459}
+.qcard.ano{border-color:#F09595}
+.qcard-top{padding:14px 16px 12px}
+.qmeta{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{font-size:12px;color:var(--color-text-tertiary)}
+.qtag{font-size:11px;padding:2px 9px;border-radius:20px;background:#EEEDFE;color:#3C3489}
+.qsrc{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.q-text{font-size:15px;font-weight:500;color:var(--color-text-primary);line-height:1.6}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 16px 14px}
+button.qopt{padding:10px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);cursor:pointer;font-size:13px;color:var(--color-text-primary);background:var(--color-background-primary);text-align:left;line-height:1.4}
+button.qopt:hover:not([disabled]){background:var(--color-background-secondary)}
+button.qopt[disabled]{cursor:default}
+button.qopt.ok{background:#EAF3DE;border-color:#97C459;color:#27500A}
+button.qopt.no{background:#FCEBEB;border-color:#F09595;color:#791F1F}
+.q-exp{padding:10px 16px;font-size:13px;line-height:1.6;display:none;border-top:0.5px solid var(--color-border-tertiary)}
+.q-exp.on{display:block}
+.q-exp.ok{background:#EAF3DE;color:#27500A}
+.q-exp.no{background:#FCEBEB;color:#791F1F}
+
+.wk-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:1.25rem}
+.drill-btn{padding:10px 22px;border-radius:20px;border:1.5px solid #AFA9EC;cursor:pointer;background:#EEEDFE;color:#3C3489;font-size:13px;font-weight:500;margin-bottom:1.25rem}
+.wk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.wkcard{border:0.5px solid #F09595;border-radius:var(--border-radius-lg);overflow:hidden}
+.wkcard-top{padding:12px 14px;background:#FCEBEB}
+.wk-word{font-size:14px;font-weight:500;color:#791F1F;margin-bottom:3px}
+.wk-mean{font-size:12px;color:#A32D2D;line-height:1.5}
+.wkcard-bot{padding:7px 14px;display:flex;align-items:center;gap:8px;border-top:0.5px solid #F09595;background:var(--color-background-primary)}
+.wk-cnt{font-size:11px;color:#A32D2D}
+.wk-bar{height:4px;flex:1;background:#F7C1C1;border-radius:2px;overflow:hidden}
+.wk-bar-f{height:100%;background:#E24B4A;border-radius:2px}
+.empty{text-align:center;padding:2rem 1rem;color:var(--color-text-secondary);font-size:14px;line-height:1.8}
+.act-btn{padding:9px 22px;border-radius:20px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-size:13px;margin-top:.5rem}
+
+/* ── Name overlay ── */
+#name-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:999;padding:1rem}
+#name-box{background:#fff;border-radius:18px;padding:2rem 1.75rem;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.nb-emoji{font-size:42px;margin-bottom:.75rem}
+.nb-title{font-size:19px;font-weight:600;color:#26215C;margin-bottom:.4rem}
+.nb-sub{font-size:13px;color:#777;margin-bottom:1.25rem;line-height:1.6}
+#name-inp{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #AFA9EC;font-size:15px;color:#26215C;outline:none;text-align:center;margin-bottom:1rem}
+#name-inp:focus{border-color:#7F77DD}
+#name-go{width:100%;padding:12px;border-radius:10px;border:none;background:#7F77DD;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+#name-go:hover{background:#534AB7}
+
+/* ── Submit modal ── */
+#sub-modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:999;padding:1rem}
+#sub-modal.open{display:flex}
+#sub-box{background:#fff;border-radius:18px;padding:2rem 1.75rem;width:100%;max-width:340px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.sb-title{font-size:18px;font-weight:600;color:#26215C;margin-bottom:.5rem}
+.sb-sub{font-size:13px;color:#666;margin-bottom:1rem;line-height:1.6}
+.sb-score{font-size:44px;font-weight:700;color:#7F77DD;line-height:1}
+.sb-detail{font-size:13px;color:#888;margin:.4rem 0 1.5rem}
+.sb-row{display:flex;gap:8px}
+.sb-btn{flex:1;padding:11px;border-radius:10px;border:none;cursor:pointer;font-size:14px;font-weight:600}
+.sb-cancel{background:#f0f0f0;color:#555}.sb-cancel:hover{background:#e0e0e0}
+.sb-send{background:#7F77DD;color:#fff}.sb-send:hover{background:#534AB7}
+.sb-ok{background:#1D9E75;color:#fff}
+.sb-disabled{opacity:.6;cursor:not-allowed!important}
+
+/* ── Submit button in quiz bar ── */
+.sub-result-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:20px;border:1.5px solid #AFA9EC;cursor:pointer;background:#EEEDFE;color:#3C3489;font-size:13px;font-weight:500;margin-top:.75rem}
+.sub-result-btn:hover{background:#CECBF6}
+
+/* ── Greeting in top bar ── */
+#top-greet{font-size:12px;color:#534AB7;font-weight:500;margin-bottom:.75rem;margin-top:-.5rem;min-height:1rem}
+</style>
+
+<div class="app">
+<h2 style="font-size:0;height:0;overflow:hidden">Học Phrasal Verbs từ đề thi</h2>
+
+<!-- Name overlay -->
+<div id="name-overlay">
+  <div id="name-box">
+    <div class="nb-emoji">✏️</div>
+    <div class="nb-title">Xin chào!</div>
+    <div class="nb-sub">Nhập thông tin để bắt đầu<br>và lưu kết quả vào Google Sheet.</div>
+    <div style="text-align:left;font-size:12px;color:#534AB7;font-weight:500;margin-bottom:4px">Tên học sinh</div>
+    <input id="name-inp" type="text" placeholder="Ví dụ: Nguyễn Văn A..." maxlength="40" onkeydown="if(event.key==='Enter')document.getElementById('topic-inp').focus()" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #AFA9EC;font-size:15px;color:#26215C;outline:none;text-align:center;margin-bottom:.75rem">
+    <div style="text-align:left;font-size:12px;color:#534AB7;font-weight:500;margin-bottom:4px">Tên chuyên đề / Lớp</div>
+    <input id="topic-inp" type="text" placeholder="Ví dụ: Lớp 10A, Unit 5..." maxlength="60" onkeydown="if(event.key==='Enter')doName()" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid #AFA9EC;font-size:15px;color:#26215C;outline:none;text-align:center;margin-bottom:1rem">
+    <button id="name-go" onclick="doName()">Bắt đầu học 🚀</button>
+  </div>
+</div>
+
+<!-- Submit result modal -->
+<div id="sub-modal">
+  <div id="sub-box">
+    <div class="sb-title">📊 Nộp kết quả</div>
+    <div class="sb-sub" id="sb-sub">Gửi điểm bài tập lên Google Sheet?</div>
+    <div class="sb-score" id="sb-score">—</div>
+    <div class="sb-detail" id="sb-detail">—</div>
+    <div id="sb-weak" style="margin-bottom:1rem;text-align:left"></div>
+    <div class="sb-row">
+      <button class="sb-btn sb-cancel" onclick="closeSubModal()">Hủy</button>
+      <button class="sb-btn sb-send" id="sb-send" onclick="sendSheet()">Gửi kết quả ✉️</button>
+    </div>
+  </div>
+</div>
+<div class="top-bar">
+  <div>
+    <div class="app-title">Phrasal Verbs — Đề thi thực</div>
+    <div class="app-sub">30 cụm từ · 9 nhóm · Spaced Repetition</div>
+  </div>
+  <div style="font-size:12px;color:var(--color-text-secondary)" id="top-info"></div>
+</div>
+<div id="top-greet"></div>
+
+<div class="bnav">
+  <div class="bn on" onclick="goP('home',this)" id="n-home">
+    <div class="bn-icon" style="background:#E6F1FB">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6.5L8 2l6 4.5V14H10v-3H6v3H2V6.5z" fill="#378ADD"/></svg>
+    </div>
+    <span class="bn-lbl">Tổng quan</span>
+  </div>
+  <div class="bn" onclick="goP('flash',this)" id="n-flash">
+    <div class="bn-icon" style="background:#EEEDFE">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="3" stroke="#7F77DD" stroke-width="1.2"/><path d="M5 8h6M8 5v6" stroke="#7F77DD" stroke-width="1.2" stroke-linecap="round"/></svg>
+    </div>
+    <span class="bn-lbl">Flashcard</span>
+  </div>
+  <div class="bn" onclick="goP('quiz',this)" id="n-quiz">
+    <div class="bn-icon" style="background:#E1F5EE">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="#1D9E75" stroke-width="1.2"/><path d="M6 7c0-1.1.9-2 2-2s2 .9 2 2-.9 1.5-2 2v1" stroke="#1D9E75" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="11.5" r=".75" fill="#1D9E75"/></svg>
+    </div>
+    <span class="bn-lbl">Bài tập</span>
+  </div>
+  <div class="bn" onclick="goP('weak',this)" id="n-weak">
+    <div class="bn-icon" style="background:#FCEBEB">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2l1.5 4h4l-3 2.5 1 4L8 10l-3.5 2.5 1-4L2.5 6h4L8 2z" stroke="#E24B4A" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    </div>
+    <span class="bn-lbl">Từ hay sai</span>
+    <span class="bn-badge" id="wb">0</span>
+  </div>
+</div>
+
+<div id="home" class="pg on">
+  <div class="stat-grid" id="stat-grid"></div>
+  <div class="prog-wrap">
+    <div class="prog-lbl"><span>Tiến độ học</span><span id="prog-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="sec-hd"><span class="sec-title">Lọc theo nhóm</span></div>
+  <div class="group-chips" id="group-chips"></div>
+  <div class="sec-hd">
+    <span class="sec-title">Cần ôn hôm nay</span>
+    <button class="txt-btn" onclick="goP('flash',document.getElementById('n-flash'))">Xem tất cả →</button>
+  </div>
+  <div id="due-chips" class="due-row"></div>
+  <div class="cta-row">
+    <div class="cta pri" onclick="goP('flash',document.getElementById('n-flash'))">
+      <div class="cta-ic">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="1" y="3" width="16" height="12" rx="3" stroke="#534AB7" stroke-width="1.4"/><path d="M6 9h6M9 6v6" stroke="#534AB7" stroke-width="1.4" stroke-linecap="round"/></svg>
+      </div>
+      <div class="cta-t">Ôn Flashcard</div>
+      <div class="cta-d" id="cta-due">Lật thẻ, tự đánh giá</div>
+    </div>
+    <div class="cta" onclick="goP('quiz',document.getElementById('n-quiz'))">
+      <div class="cta-ic">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#444441" stroke-width="1.4"/><path d="M7 8c0-1.1.9-2 2-2s2 .9 2 2-.9 1.5-2 2v1" stroke="#444441" stroke-width="1.4" stroke-linecap="round"/><circle cx="9" cy="13" r=".9" fill="#444441"/></svg>
+      </div>
+      <div class="cta-t">Làm bài tập</div>
+      <div class="cta-d">Câu hỏi từ đề thi thực</div>
+    </div>
+  </div>
+</div>
+
+<div id="flash" class="pg">
+  <div class="fc-wrap">
+    <div class="fc-head">
+      <span class="fc-ctr" id="fc-pos">0 / 0</span>
+      <span class="fc-streak" id="fc-streak">Streak: 0</span>
+    </div>
+    <div id="fc-body"></div>
+    <div class="fc-foot" id="fc-foot" style="display:none">
+      <button class="fc-btn fc-again" onclick="fcRate('again')">Chưa nhớ</button>
+      <button class="fc-btn fc-hard" onclick="fcRate('hard')">Khó nhớ</button>
+      <button class="fc-btn fc-good" onclick="fcRate('good')">Thuộc rồi!</button>
+    </div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-lbl"><span>Tiến độ phiên này</span><span id="fc-pct">0%</span></div>
+    <div class="prog-track"><div class="prog-fill" id="fc-prog" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="quiz" class="pg">
+  <div class="qz-top">
+    <div class="qz-stats">
+      <div class="qzs"><div class="qzs-v" id="qz-got">0</div><div class="qzs-l">đúng</div></div>
+      <div class="qzs"><div class="qzs-v" id="qz-ans">0/10</div><div class="qzs-l">đã làm</div></div>
+      <div class="qzs"><div class="qzs-v" id="qz-pct">—</div><div class="qzs-l">tỉ lệ</div></div>
+    </div>
+    <button class="new-btn" onclick="buildQuiz()">Bộ câu hỏi mới</button>
+  </div>
+  <button class="sub-result-btn" onclick="openSubModal()">
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 8v4H2V8M7 1v7M4 4l3-3 3 3" stroke="#3C3489" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Nộp kết quả lên Google Sheet
+  </button>
+  <div id="quiz-cont"></div>
+</div>
+
+<div id="weak" class="pg">
+  <div class="wk-stats">
+    <div class="sc"><div class="sc-v" id="wk-cnt">0</div><div class="sc-l">từ hay sai</div></div>
+    <div class="sc"><div class="sc-v" id="wk-master">0</div><div class="sc-l">đã thuộc</div></div>
+    <div class="sc hl"><div class="sc-v" id="wk-need">0</div><div class="sc-l">cần luyện thêm</div></div>
+  </div>
+  <button class="drill-btn" onclick="drillWeak()">Luyện riêng từ hay sai →</button>
+  <div class="sec-hd"><span class="sec-title">Danh sách từ cần chú ý</span></div>
+  <div id="wk-list"></div>
+</div>
+</div>
+
+<script>
+var GROUPS = [
+  {id:'g1',name:'Bật / Tắt',bg:'#EEEDFE',tc:'#3C3489',bc:'#AFA9EC'},
+  {id:'g2',name:'Mặc / Cởi',bg:'#E1F5EE',tc:'#085041',bc:'#5DCAA5'},
+  {id:'g3',name:'Chăm sóc',bg:'#E6F1FB',tc:'#0C447C',bc:'#85B7EB'},
+  {id:'g4',name:'Trì hoãn / Hủy',bg:'#FAEEDA',tc:'#633806',bc:'#FAC775'},
+  {id:'g5',name:'Du lịch',bg:'#FAECE7',tc:'#712B13',bc:'#F0997B'},
+  {id:'g6',name:'Chịu đựng / Từ bỏ',bg:'#FBEAF0',tc:'#72243E',bc:'#ED93B1'},
+  {id:'g7',name:'Thực hiện',bg:'#EAF3DE',tc:'#27500A',bc:'#97C459'},
+  {id:'g8',name:'Tra cứu / Tìm',bg:'#F1EFE8',tc:'#444441',bc:'#B4B2A9'},
+  {id:'g9',name:'Truyền lại',bg:'#CECBF6',tc:'#26215C',bc:'#7F77DD'},
+];
+
+var VOCAB = [
+  {id:'v01',w:'turn off',m:'tắt (đèn, TV, máy tính)',ex:'Please turn off the lights when you leave.',g:'g1',src:'TEST 1 Q16'},
+  {id:'v02',w:'turn on',m:'bật (đèn, TV, máy tính)',ex:"It's dark. Please turn on the lights.",g:'g1',src:'Đề thi'},
+  {id:'v03',w:'switch on',m:'bật (công tắc)',ex:'We switched on the television at midnight.',g:'g1',src:'TEST 15 Q19'},
+  {id:'v04',w:'switch off',m:'tắt (công tắc)',ex:'Please switch off your phone during the exam.',g:'g1',src:'TEST 17 Q11'},
+  {id:'v05',w:'turn up',m:'vặn to tiếng / xuất hiện bất ngờ',ex:'She turned up late to the party.',g:'g1',src:'Đề thi'},
+  {id:'v06',w:'turn down',m:'vặn nhỏ tiếng / từ chối',ex:'He turned down the job offer.',g:'g1',src:'Đề thi'},
+  {id:'v07',w:'put on',m:'mặc vào, đội vào',ex:"Put on your coat — it's cold outside.",g:'g2',src:'Đề thi Q8'},
+  {id:'v08',w:'take off',m:'cởi ra / cất cánh / bắt chước',ex:'Please take off your shoes at the door.',g:'g2',src:'Đề thi Q8'},
+  {id:'v09',w:'put off',m:'trì hoãn, hoãn lại',ex:'They put off the picnic until next weekend.',g:'g4',src:'Đề thi Q7'},
+  {id:'v10',w:'call off',m:'hủy bỏ sự kiện',ex:'You will have to call off your holiday if you are too ill.',g:'g4',src:'Đề thi Q12'},
+  {id:'v11',w:'look after',m:'chăm sóc, trông nom',ex:'She always looks after her younger sister.',g:'g3',src:'TEST 14 Q6'},
+  {id:'v12',w:'bring up',m:'nuôi dưỡng trẻ em',ex:'She was brought up in a rich family.',g:'g3',src:'Đề thi Q13'},
+  {id:'v13',w:'set off',m:'khởi hành, lên đường',ex:'If we set off early, we can reach the coast before dark.',g:'g5',src:'Đề thi Q9'},
+  {id:'v14',w:'go off',m:'rời đi / chuông reo / hỏng thức ăn',ex:'The alarm went off at 6am.',g:'g5',src:'Đề thi'},
+  {id:'v15',w:'put up with',m:'chịu đựng',ex:"I can't put up with your loud music any longer.",g:'g6',src:'Đề thi Q5'},
+  {id:'v16',w:'give up',m:'từ bỏ',ex:'My sister gave up staying up late.',g:'g6',src:'Đề thi Q14'},
+  {id:'v17',w:'get over',m:'vượt qua, bình phục',ex:'Susan got over her operation very quickly.',g:'g6',src:'Đề thi Q13'},
+  {id:'v18',w:'throw away',m:'vứt bỏ, ném đi',ex:"Don't throw away your old clothes.",g:'g6',src:'TEST 15 Q7'},
+  {id:'v19',w:'come down with',m:'mắc bệnh, bị ốm',ex:'She came down with respiratory problems.',g:'g6',src:'TEST 9 Q8'},
+  {id:'v20',w:'carry out',m:'thực hiện, tiến hành',ex:'We are carrying out a project on teen pressure.',g:'g7',src:'Đề thi Q12'},
+  {id:'v21',w:'come up with',m:'nghĩ ra ý tưởng, giải pháp',ex:'Can you come up with a better solution?',g:'g7',src:'Đề thi'},
+  {id:'v22',w:'clear up',m:'dọn dẹp, làm sạch',ex:'Campers should clear up the trash when they leave.',g:'g7',src:'TEST 10 Q9'},
+  {id:'v23',w:'fit in',m:'hòa nhập, phù hợp với nhóm',ex:'There is less pressure to buy expensive clothes to fit in.',g:'g7',src:'TEST 3 Q20'},
+  {id:'v24',w:'look up',m:'tra cứu trong từ điển',ex:'Whenever you find a new word, look it up in a dictionary.',g:'g8',src:'TEST 12 Q6'},
+  {id:'v25',w:'look forward to',m:'mong chờ, trông đợi',ex:'I look forward to spending time with my grandparents.',g:'g8',src:'TEST 3 Q7'},
+  {id:'v26',w:'look for',m:'tìm kiếm',ex:'She is looking for her keys.',g:'g8',src:'TEST 14 Q6'},
+  {id:'v27',w:'account for',m:'chiếm tỷ lệ, giải thích',ex:'Smoke from vehicles accounts for a significant portion of air pollution.',g:'g8',src:'TEST 4 Q6'},
+  {id:'v28',w:'hang out',m:'đi chơi, tụ tập với bạn',ex:'Some people go to shopping centres just to hang out with friends.',g:'g3',src:'TEST 18 Q9'},
+  {id:'v29',w:'pass down',m:'truyền lại cho thế hệ sau',ex:'The craft is usually passed down from generation to generation.',g:'g9',src:'Đề thi Q6'},
+  {id:'v30',w:'look around',m:'nhìn xung quanh, tham quan',ex:'We looked around the museum for an hour.',g:'g8',src:'Đề thi'},
+];
+
+var EXAM_QS = [
+  {vid:'v01',q:"Please don't forget to ______ the lights during the break.",opts:['A. turn out','B. turn on','C. turn off','D. turn in'],a:2,src:'TEST 1 Q16',ex:'Turn off = tắt.'},
+  {vid:'v02',q:"It's very dark in the room. Please ______ the lights.",opts:['A. turn up','B. turn on','C. turn off','D. turn down'],a:1,src:'Đề thi',ex:'Turn on = bật đèn.'},
+  {vid:'v03',q:'At midnight, we always ______ the television to watch the firework display.',opts:['A. take on','B. go on','C. switch on','D. get on'],a:2,src:'TEST 15 Q19',ex:'Switch on = bật (công tắc).'},
+  {vid:'v04',q:'I think you should ______ the computer and go to bed now.',opts:['A. turn on','B. turn off','C. turn down','D. turn into'],a:1,src:'TEST 11 Q7',ex:'Turn off = tắt máy tính.'},
+  {vid:'v07',q:"It's cold outside. ______ your coat.",opts:['A. Put on','B. Put down','C. Put off','D. Put into'],a:0,src:'Đề thi Q8',ex:'Put on = mặc vào.'},
+  {vid:'v08',q:'Before entering the room you had better ______ your shoes.',opts:['A. carry on','B. take off','C. take in','D. put on'],a:1,src:'Đề thi Q8',ex:'Take off = cởi ra.'},
+  {vid:'v08',q:'Everyone laughed when he ______ the teacher so well.',opts:['A. looked up','B. took off','C. sent off','D. called up'],a:1,src:'Đề thi Q9',ex:'Take off cũng có nghĩa là bắt chước/nhại lại.'},
+  {vid:'v08',q:'The passengers had to wait because the plane ______ one hour late.',opts:['A. took off','B. made off','C. cut off','D. turned off'],a:0,src:'Đề thi Q7',ex:'Take off = cất cánh.'},
+  {vid:'v09',q:'Due to the severe storm, they decided to ______ the picnic until next weekend.',opts:['A. put out','B. put off','C. take down','D. take off'],a:1,src:'Đề thi Q7',ex:'Put off = hoãn lại.'},
+  {vid:'v10',q:'You will have to ______ your holiday if you are too ill to travel.',opts:['A. call off','B. cut down','C. back out','D. put aside'],a:0,src:'Đề thi Q12',ex:'Call off = hủy bỏ.'},
+  {vid:'v11',q:'Jenny has to ______ her younger brother after school.',opts:['A. look after','B. take care','C. look for','D. protect'],a:0,src:'TEST 14 Q6',ex:'Look after = chăm sóc.'},
+  {vid:'v11',q:'She always ______ her younger sister carefully, making sure she is safe.',opts:['A. looks after','B. looks for','C. looks in','D. looks up'],a:0,src:'Đề thi Q11',ex:'Look after = chăm sóc, trông nom.'},
+  {vid:'v13',q:'If we ______ early in the morning, we can reach the coast before dark.',opts:['A. go off','B. set off','C. take off','D. turn off'],a:1,src:'Đề thi Q9',ex:'Set off = khởi hành.'},
+  {vid:'v15',q:"I can't ______ your loud music any longer. I'm leaving.",opts:['A. hold on to','B. make out','C. put up with','D. keep up with'],a:2,src:'Đề thi Q5',ex:'Put up with = chịu đựng.'},
+  {vid:'v20',q:'We are ______ a project on teen pressure at the moment.',opts:['A. carrying out','B. taking up','C. cutting down on','D. getting around'],a:0,src:'Đề thi Q12',ex:'Carry out = thực hiện, tiến hành.'},
+  {vid:'v22',q:'Campers should ______ the trash at the campsite when they leave.',opts:['A. end up','B. turn down','C. switch off','D. clear up'],a:3,src:'TEST 10 Q9',ex:'Clear up = dọn dẹp, làm sạch.'},
+  {vid:'v24',q:'Whenever you find a new word, try to look it ______ in a dictionary.',opts:['A. up','B. on','C. after','D. into'],a:0,src:'TEST 12 Q6',ex:'Look up = tra cứu.'},
+  {vid:'v25',q:'Every summer, I look ______ to spending time with my grandparents.',opts:['A. forward','B. up','C. after','D. on'],a:0,src:'TEST 3 Q7',ex:'Look forward to = mong chờ, trông đợi.'},
+  {vid:'v27',q:'Smoke from vehicles ______ a significant portion of air pollution.',opts:['A. accounts to','B. accounts by','C. accounts with','D. accounts for'],a:3,src:'TEST 4 Q6',ex:'Account for = chiếm (tỷ lệ).'},
+  {vid:'v29',q:'She tried to ______ the old traditions to the next generation.',opts:['A. cut down on','B. look around','C. pass down','D. take care of'],a:2,src:'Đề thi Q6',ex:'Pass down = truyền lại cho thế hệ sau.'},
+];
+
+// ── PASTE YOUR APPS SCRIPT URL HERE ───────────────────────────────────
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbxhi7HSyn_qTpDWdn_Qi4QXIHigpSf-pcYzqIDJY6_IudgI6J8ttnrpIIDdPtKU-ieR/exec';
+// ──────────────────────────────────────────────────────────────────────
+
+var userName = '';
+var topicName = '';
+
+function doName() {
+  var name = document.getElementById('name-inp').value.trim();
+  var topic = document.getElementById('topic-inp').value.trim();
+  if (!name) { document.getElementById('name-inp').focus(); return; }
+  if (!topic) { document.getElementById('topic-inp').focus(); return; }
+  userName = name;
+  topicName = topic;
+  document.getElementById('name-overlay').style.display = 'none';
+  document.getElementById('top-greet').textContent = 'Xin chào, ' + userName + '! · ' + topicName + ' 👋';
+}
+
+function getWeakWords() {
+  return VOCAB.filter(function(v){ return wrong[v.id] >= 1; })
+    .sort(function(a,b){ return wrong[b.id] - wrong[a.id]; })
+    .map(function(v){ return v.w + ' (sai ' + wrong[v.id] + 'x)'; });
+}
+
+function getNotLearned() {
+  return VOCAB.filter(function(v){ return SRS[v.id].seen === 0; })
+    .map(function(v){ return v.w; });
+}
+
+function openSubModal() {
+  var got = qzSt.got, ans = qzSt.ans;
+  var pct = ans > 0 ? Math.round(got / ans * 100) : 0;
+  document.getElementById('sb-score').textContent = pct + '%';
+  document.getElementById('sb-detail').textContent = 'Đúng ' + got + ' / ' + ans + ' câu';
+  document.getElementById('sb-sub').textContent = 'Học sinh: ' + (userName || 'Ẩn danh') + ' · Chuyên đề: ' + (topicName || '—');
+  var wk = getWeakWords();
+  var nl = getNotLearned();
+  var wkEl = document.getElementById('sb-weak');
+  var html = '';
+  if (wk.length) {
+    html += '<div style="font-size:11px;color:#888;margin-bottom:4px;font-weight:500">⚠️ Từ hay sai:</div>' +
+      '<div style="font-size:12px;color:#791F1F;background:#FCEBEB;padding:8px 10px;border-radius:8px;line-height:1.8;margin-bottom:8px">' +
+      wk.join(' · ') + '</div>';
+  } else {
+    html += '<div style="font-size:12px;color:#27500A;background:#EAF3DE;padding:8px 10px;border-radius:8px;margin-bottom:8px">✅ Không có từ hay sai!</div>';
+  }
+  if (nl.length) {
+    html += '<div style="font-size:11px;color:#888;margin-bottom:4px;font-weight:500">📚 Chưa học (' + nl.length + ' từ):</div>' +
+      '<div style="font-size:12px;color:#633806;background:#FAEEDA;padding:8px 10px;border-radius:8px;line-height:1.8">' +
+      nl.join(' · ') + '</div>';
+  } else {
+    html += '<div style="font-size:12px;color:#27500A;background:#EAF3DE;padding:8px 10px;border-radius:8px">✅ Đã học tất cả các từ!</div>';
+  }
+  wkEl.innerHTML = html;
+  var btn = document.getElementById('sb-send');
+  btn.className = 'sb-btn sb-send';
+  btn.textContent = 'Gửi kết quả ✉️';
+  btn.disabled = false;
+  document.getElementById('sub-modal').classList.add('open');
+}
+
+function closeSubModal() {
+  document.getElementById('sub-modal').classList.remove('open');
+}
+
+function sendSheet() {
+  if (!SHEET_URL || SHEET_URL === 'YOUR_APPS_SCRIPT_URL_HERE') {
+    alert('⚠️ Chưa điền Apps Script URL!\nMở file HTML, tìm biến SHEET_URL và dán URL vào.');
+    return;
+  }
+  var btn = document.getElementById('sb-send');
+  btn.className = 'sb-btn sb-disabled';
+  btn.textContent = 'Đang gửi...';
+  btn.disabled = true;
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: userName || 'Ẩn danh',
+      topic: topicName || '—',
+      correct: qzSt.got,
+      total: qzSt.ans,
+      percent: qzSt.ans > 0 ? Math.round(qzSt.got / qzSt.ans * 100) : 0,
+      weakWords: getWeakWords().join(', ') || 'Không có',
+      notLearned: getNotLearned().join(', ') || 'Đã học hết'
+    })
+  }).then(function() {
+    btn.className = 'sb-btn sb-ok';
+    btn.textContent = '✅ Đã gửi!';
+    setTimeout(closeSubModal, 1800);
+  }).catch(function() {
+    btn.className = 'sb-btn sb-send';
+    btn.textContent = 'Thử lại';
+    btn.disabled = false;
+    alert('Lỗi kết nối. Kiểm tra lại Apps Script URL.');
+  });
+}
+
+var SRS = {};
+var wrong = {};
+var activeCats = {};
+GROUPS.forEach(function(g){ activeCats[g.id] = true; });
+
+var fcDeck = [], fcIdx = 0, fcStreak = 0, fcRev = false;
+var qzSt = {got:0, ans:0};
+
+function initSRS() {
+  VOCAB.forEach(function(v) {
+    if (!SRS[v.id]) SRS[v.id] = {lv:0, due:0, seen:0};
+    if (!wrong[v.id]) wrong[v.id] = 0;
+  });
+}
+
+function getActive() {
+  return VOCAB.filter(function(v){ return activeCats[v.g]; });
+}
+function getDue() {
+  var now = Date.now();
+  return getActive().filter(function(v){ return SRS[v.id].due <= now; });
+}
+function schedule(id, q) {
+  var s = SRS[id]; s.seen++;
+  var iv = [0,1,3,7,14,30];
+  if (q === 'again') s.lv = Math.max(0, s.lv - 1);
+  else if (q === 'good') s.lv = Math.min(5, s.lv + 1);
+  s.due = Date.now() + iv[s.lv] * 864e5;
+}
+function mW(id){ wrong[id] = (wrong[id]||0) + 1; }
+function mR(id){ if (wrong[id] > 0) wrong[id]--; }
+function getGrp(gid){ return GROUPS.find(function(g){ return g.id === gid; }); }
+
+function buildGroupChips() {
+  var el = document.getElementById('group-chips');
+  el.innerHTML = GROUPS.map(function(g) {
+    return '<div class="gchip on" id="gc-'+g.id+'" onclick="togCat(\''+g.id+'\',this)" style="background:'+g.bg+';color:'+g.tc+';border-color:'+g.bc+'">'+g.name+'</div>';
+  }).join('');
+}
+
+function togCat(gid, el) {
+  activeCats[gid] = !activeCats[gid];
+  el.classList.toggle('on');
+  var g = getGrp(gid);
+  if (el.classList.contains('on')) {
+    el.style.background = g.bg; el.style.color = g.tc; el.style.borderColor = g.bc;
+  } else {
+    el.style.background = 'var(--color-background-primary)';
+    el.style.color = 'var(--color-text-secondary)';
+    el.style.borderColor = 'var(--color-border-secondary)';
+  }
+  updateAll();
+}
+
+function updateAll() {
+  var ac = getActive(), due = getDue();
+  var learned = ac.filter(function(v){ return SRS[v.id].seen > 0; });
+  var wk = ac.filter(function(v){ return wrong[v.id] >= 2; });
+  var pct = ac.length ? Math.round(learned.length / ac.length * 100) : 0;
+  document.getElementById('stat-grid').innerHTML =
+    '<div class="sc"><div class="sc-v">'+ac.length+'</div><div class="sc-l">tổng từ</div></div>'+
+    '<div class="sc"><div class="sc-v">'+learned.length+'</div><div class="sc-l">đã học</div></div>'+
+    '<div class="sc hl"><div class="sc-v">'+due.length+'</div><div class="sc-l">cần ôn hôm nay</div></div>'+
+    '<div class="sc"><div class="sc-v">'+wk.length+'</div><div class="sc-l">từ hay sai</div></div>';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('top-info').textContent = due.length ? due.length + ' từ cần ôn' : 'Tất cả đã ôn!';
+  document.getElementById('cta-due').textContent = due.length ? due.length + ' thẻ cần ôn hôm nay' : 'Không có thẻ nào cần ôn';
+  var wb = document.getElementById('wb');
+  if (wk.length) { wb.style.display = 'block'; wb.textContent = wk.length; } else wb.style.display = 'none';
+  document.getElementById('wk-cnt').textContent = wk.length;
+  document.getElementById('wk-master').textContent = ac.filter(function(v){ return SRS[v.id].lv >= 4; }).length;
+  document.getElementById('wk-need').textContent = wk.length;
+  renderDue(due.slice(0, 6));
+  renderWeak(wk);
+}
+
+function renderDue(due) {
+  var el = document.getElementById('due-chips');
+  if (!due.length) { el.innerHTML = '<div class="empty">Không có từ nào cần ôn ngay!</div>'; return; }
+  el.innerHTML = due.map(function(v) {
+    var g = getGrp(v.g);
+    return '<div class="due-chip">'+
+      '<span class="due-tag" style="background:'+g.bg+';color:'+g.tc+'">'+g.name+'</span>'+
+      '<div class="due-word">'+v.w+'</div>'+
+      '<div class="due-mean">'+v.m+'</div></div>';
+  }).join('');
+}
+
+function renderWeak(wk) {
+  var el = document.getElementById('wk-list');
+  if (!wk.length) { el.innerHTML = '<div class="empty">Chưa có từ hay sai.<br>Làm bài tập để hệ thống theo dõi!</div>'; return; }
+  wk.sort(function(a,b){ return wrong[b.id] - wrong[a.id]; });
+  el.innerHTML = '<div class="wk-grid">' + wk.map(function(v) {
+    var cnt = wrong[v.id];
+    return '<div class="wkcard">'+
+      '<div class="wkcard-top"><div class="wk-word">'+v.w+'</div><div class="wk-mean">'+v.m+'</div></div>'+
+      '<div class="wkcard-bot"><span class="wk-cnt">Sai '+cnt+'×</span>'+
+      '<div class="wk-bar"><div class="wk-bar-f" style="width:'+Math.min(100,cnt*25)+'%"></div></div></div></div>';
+  }).join('') + '</div>';
+}
+
+function buildFC(src) {
+  var pool = src || (getDue().length ? getDue() : getActive());
+  fcDeck = pool.slice().sort(function(){ return Math.random() - .5; });
+  fcIdx = 0; fcStreak = 0; fcRev = false;
+  renderFC();
+}
+
+function renderFC() {
+  var body = document.getElementById('fc-body');
+  var foot = document.getElementById('fc-foot');
+  if (!fcDeck.length) {
+    body.innerHTML = '<div class="empty">Không có thẻ nào. Hãy bật nhóm từ.</div>';
+    foot.style.display = 'none'; return;
+  }
+  if (fcIdx >= fcDeck.length) {
+    body.innerHTML = '<div style="padding:2.5rem 2rem;text-align:center">'+
+      '<div style="font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px">Xong phiên học!</div>'+
+      '<div style="font-size:14px;color:var(--color-text-secondary);margin-bottom:1.25rem">Đã ôn '+fcDeck.length+' thẻ · Streak: '+fcStreak+'</div>'+
+      '<button class="act-btn" onclick="buildFC()">Ôn lại</button></div>';
+    foot.style.display = 'none';
+    document.getElementById('fc-prog').style.width = '100%';
+    document.getElementById('fc-pct').textContent = '100%';
+    return;
+  }
+  var v = fcDeck[fcIdx]; var g = getGrp(v.g);
+  document.getElementById('fc-pos').textContent = (fcIdx+1) + ' / ' + fcDeck.length;
+  document.getElementById('fc-streak').textContent = 'Streak: ' + fcStreak;
+  var pct = Math.round(fcIdx / fcDeck.length * 100);
+  document.getElementById('fc-prog').style.width = pct + '%';
+  document.getElementById('fc-pct').textContent = pct + '%';
+  fcRev = false; foot.style.display = 'none';
+  body.innerHTML =
+    '<div class="fc-body" onclick="revFC()" id="fc-card">'+
+    '<span class="fc-gbadge" style="background:'+g.bg+';color:'+g.tc+'">'+g.name+'</span>'+
+    '<div class="fc-word">'+v.w+'</div>'+
+    '<div class="fc-tap" id="fc-tap">Bấm để xem nghĩa</div>'+
+    '<div class="fc-rev" id="fc-rev">'+
+      '<div class="fc-meaning">'+v.m+'</div>'+
+      '<div class="fc-ex">'+v.ex+'</div>'+
+      '<div class="fc-src">Nguồn: '+v.src+'</div>'+
+    '</div></div>';
+}
+
+function revFC() {
+  if (fcRev) return; fcRev = true;
+  document.getElementById('fc-rev').style.display = 'block';
+  document.getElementById('fc-tap').style.display = 'none';
+  document.getElementById('fc-foot').style.display = 'flex';
+}
+
+function fcRate(q) {
+  var v = fcDeck[fcIdx]; schedule(v.id, q);
+  if (q === 'good') { fcStreak++; mR(v.id); } else { fcStreak = 0; if (q === 'again') mW(v.id); }
+  fcIdx++; renderFC(); updateAll();
+}
+
+function buildQuiz() {
+  var pool = EXAM_QS.slice().sort(function(){ return Math.random() - .5; }).slice(0, 10);
+  qzSt = {got:0, ans:0};
+  document.getElementById('qz-got').textContent = '0';
+  document.getElementById('qz-ans').textContent = '0/10';
+  document.getElementById('qz-pct').textContent = '—';
+  var html = '';
+  for (var i = 0; i < pool.length; i++) {
+    html += makeQ(pool[i], i);
+  }
+  document.getElementById('quiz-cont').innerHTML = html;
+}
+
+function makeQ(q, i) {
+  var optsHtml = '';
+  for (var j = 0; j < q.opts.length; j++) {
+    optsHtml += '<button class="qopt" data-qi="'+i+'" data-vid="'+q.vid+'" data-correct="'+(j===q.a ? '1':'0')+'" data-ans="'+encodeURIComponent(q.opts[q.a])+'" data-ex="'+encodeURIComponent(q.ex)+'" onclick="ansQ(this)">'+q.opts[j]+'</button>';
+  }
+  return '<div class="qcard" id="qc'+i+'">'+
+    '<div class="qcard-top">'+
+      '<div class="qmeta">'+
+        '<span class="qnum">Câu '+(i+1)+'</span>'+
+        '<span class="qtag">Chọn đáp án</span>'+
+        '<span class="qsrc">'+q.src+'</span>'+
+      '</div>'+
+      '<div class="q-text">'+q.q+'</div>'+
+    '</div>'+
+    '<div class="q-opts">'+optsHtml+'</div>'+
+    '<div class="q-exp" id="exp'+i+'"></div>'+
+  '</div>';
+}
+
+function ansQ(btn) {
+  var qi = parseInt(btn.getAttribute('data-qi'));
+  var vid = btn.getAttribute('data-vid');
+  var correct = btn.getAttribute('data-correct') === '1';
+  var ans = decodeURIComponent(btn.getAttribute('data-ans'));
+  var ex = decodeURIComponent(btn.getAttribute('data-ex'));
+
+  var card = document.getElementById('qc' + qi);
+  var opts = card.querySelectorAll('.qopt');
+  var alreadyDone = opts[0].hasAttribute('disabled');
+  if (alreadyDone) return;
+
+  for (var i = 0; i < opts.length; i++) {
+    opts[i].setAttribute('disabled', 'true');
+  }
+  btn.className = 'qopt ' + (correct ? 'ok' : 'no');
+  if (!correct) {
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].textContent === ans) opts[i].className = 'qopt ok';
+    }
+  }
+
+  var expEl = document.getElementById('exp' + qi);
+  expEl.textContent = (correct ? 'Đúng rồi! ' : 'Chưa đúng. Đáp án: ' + ans + '. ') + ex;
+  expEl.className = 'q-exp on ' + (correct ? 'ok' : 'no');
+  card.className = 'qcard ' + (correct ? 'aok' : 'ano');
+
+  if (correct) mR(vid); else mW(vid);
+  schedule(vid, correct ? 'good' : 'again');
+
+  qzSt.ans++;
+  if (correct) qzSt.got++;
+  document.getElementById('qz-got').textContent = qzSt.got;
+  document.getElementById('qz-ans').textContent = qzSt.ans + '/10';
+  document.getElementById('qz-pct').textContent = Math.round(qzSt.got / qzSt.ans * 100) + '%';
+  updateAll();
+}
+
+function drillWeak() {
+  var wk = getActive().filter(function(v){ return wrong[v.id] >= 2; });
+  if (!wk.length) { alert('Chưa có từ hay sai!'); return; }
+  buildFC(wk);
+  goP('flash', document.getElementById('n-flash'));
+}
+
+function goP(id, btn) {
+  document.querySelectorAll('.bn').forEach(function(b){ b.classList.remove('on'); });
+  document.querySelectorAll('.pg').forEach(function(p){ p.classList.remove('on'); });
+  if (btn) btn.classList.add('on');
+  document.getElementById(id).classList.add('on');
+  if (id === 'flash' && !fcDeck.length) buildFC();
+  if (id === 'quiz' && !document.getElementById('quiz-cont').children.length) buildQuiz();
+}
+
+initSRS();
+buildGroupChips();
+updateAll();
+</script>
